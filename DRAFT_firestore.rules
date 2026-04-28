@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ---------------------------------------------------------
+    // Phase 3: Primitives
+    // ---------------------------------------------------------
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    
+    // ---------------------------------------------------------
+    // Pillar 2: Validation Blueprints
+    // ---------------------------------------------------------
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['userId', 'name', 'age', 'fitnessGoal', 'onboardingCompleted']) &&
+             data.keys().size() == 5 &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() <= 100 &&
+             data.age is number && data.age >= 0 && data.age <= 120 &&
+             data.fitnessGoal is string && data.fitnessGoal.size() <= 100 &&
+             data.onboardingCompleted is bool;
+    }
+
+    function isValidWorkout(data) {
+      return data.keys().hasAll(['workoutName', 'startTime', 'status', 'timestamp']) &&
+             data.workoutName is string && data.workoutName.size() <= 200 &&
+             data.startTime is string &&
+             data.status in ['active', 'completed'] &&
+             data.timestamp is number;
+    }
+
+    function isValidHealthMetric(data) {
+      return data.keys().hasAll(['value', 'label', 'updatedAt']) &&
+             data.value is number &&
+             data.label is string && data.label.size() <= 100 &&
+             data.updatedAt is string;
+    }
+
+    // ---------------------------------------------------------
+    // Pillar 0: Default Deny
+    // ---------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Core Collections
+    // ---------------------------------------------------------
+    
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().userId == existing().userId;
+
+      match /workouts/{workoutId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWorkout(incoming());
+        allow update: if isOwner(userId) && 
+                      isValidWorkout(incoming()) &&
+                      // Action-Based: Complete workout or start
+                      (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'duration', 'calories', 'timestamp']));
+        allow delete: if isOwner(userId);
+      }
+
+      match /health/{metricId} {
+        allow get: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidHealthMetric(incoming());
+      }
+    }
+  }
+}

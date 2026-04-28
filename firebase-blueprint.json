@@ -1,0 +1,56 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information after onboarding.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "fitnessGoal": { "type": "string" },
+        "onboardingCompleted": { "type": "boolean" }
+      },
+      "required": ["userId", "name", "age", "fitnessGoal", "onboardingCompleted"]
+    },
+    "Workout": {
+      "title": "Workout Record",
+      "description": "Record of a completed or active workout session.",
+      "type": "object",
+      "properties": {
+        "workoutName": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "duration": { "type": "integer" },
+        "calories": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "timestamp": { "type": "integer" }
+      },
+      "required": ["workoutName", "startTime", "status"]
+    },
+    "HealthMetric": {
+      "title": "Health Metric",
+      "description": "Biometric data point.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "number" },
+        "label": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["value", "label", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Root user profile document."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": "Workout",
+      "description": "Subcollection of user workout sessions."
+    },
+    "/users/{userId}/health/{metricId}": {
+      "schema": "HealthMetric",
+      "description": "User biometric data points."
+    }
+  }
+}

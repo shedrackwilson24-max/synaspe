@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Global Colors */
+  --color-brand-primary: #00a3ff;
+  --color-brand-secondary: #00f5d4;
+  --color-brand-accent: #2d1b82;
+  
+  /* Mood Sensitive Surfaces */
+  --color-surface-bg: var(--surface-bg);
+  --color-surface-card: var(--surface-card);
+  --color-surface-card-deep: var(--surface-card-deep);
+  --color-surface-border: var(--surface-border);
+  --color-text-main: var(--text-main);
+  --color-text-muted: var(--text-muted);
+
+  /* Legacy mappings */
+  --color-brand-lime: #00f5d4;
+  --color-brand-lime-muted: rgba(0, 245, 212, 0.1);
+  --color-surface-dark: var(--surface-bg);
+  --color-surface-slate-900: var(--surface-card);
+  --color-surface-slate-800: var(--surface-card-deep);
+  --color-surface-slate-700: var(--surface-border);
+}
+
+:root {
+  --surface-bg: #020408;
+  --surface-card: #080b14;
+  --surface-card-deep: #0f172a;
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --text-main: #ffffff;
+  --text-muted: #64748b;
+}
+
+[data-theme="light"] {
+  --surface-bg: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-card-deep: #f1f5f9;
+  --surface-border: rgba(0, 0, 0, 0.05);
+  --text-main: #020408;
+  --text-muted: #64748b;
+}
+
+@layer base {
+  body {
+    @apply bg-surface-bg text-text-main font-sans antialiased selection:bg-brand-primary/30 transition-colors duration-500;
+  }
+}
+
+.brand-button-primary {
+  @apply bg-linear-to-r from-brand-accent via-brand-primary to-brand-secondary text-white font-bold rounded-2xl transition-all active:scale-95 shadow-xl shadow-brand-primary/20 hover:brightness-110;
+}
+
+.brand-button-secondary {
+  @apply bg-surface-card-deep text-text-main border border-surface-border font-bold rounded-2xl transition-all active:scale-95 hover:bg-surface-slate-700;
+}
+
+.glass-card {
+  @apply bg-surface-card border-[6px] border-surface-border rounded-[42px] overflow-hidden shadow-2xl;
+}
+
+.slate-card {
+  @apply bg-surface-card border border-surface-border rounded-3xl overflow-hidden shadow-lg;
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-linear-to-r from-brand-primary to-brand-secondary;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
